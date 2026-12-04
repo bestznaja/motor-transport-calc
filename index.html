@@ -49,7 +49,6 @@
     .profile-avatar {
       position: absolute;
       top: 0;
-      right: 0;
       width: 64px;
       height: 64px;
       border-radius: 12px;
@@ -60,6 +59,9 @@
       background: #fff;
     }
 
+    .profile-avatar-left { left: 0; }
+    .profile-avatar-right { right: 0; }
+
     @media (max-width: 600px) {
       .profile-avatar {
         width: 52px;
@@ -67,8 +69,9 @@
         border-radius: 10px;
       }
       header {
+        padding-left: 60px;
         padding-right: 60px;
-        text-align: left;
+        text-align: center;
       }
     }
 
@@ -355,7 +358,8 @@
 <body>
   <div class="container">
     <header>
-      <img src="avatar.jpg" alt="นายสิบนักเรียนชั้นต้น รุ่นที่ 6 เลขที่ 092" class="profile-avatar" />
+      <img src="avatar.jpg" alt="นายสิบนักเรียนชั้นต้น รุ่นที่ 6 เลขที่ 092" class="profile-avatar profile-avatar-left" />
+      <img src="avatar.jpg" alt="นายสิบนักเรียนชั้นต้น รุ่นที่ 6 เลขที่ 092" class="profile-avatar profile-avatar-right" />
       <div class="badge">รร.ขส.ทบ. — การขนส่งด้วยรถยนต์ &amp; การขนส่งทางรถไฟ</div>
       <h1>เครื่องมือคำนวณการขนส่งทหาร</h1>
       <p>คำนวณการขนโดยตรง (Direct Haul), การเทียวขน (Shuttle) และค่าระวางรถไฟ (ห่อวัตถุ &amp; เหมาคัน) พร้อมวิธีคิดทีละขั้นตอน</p>
