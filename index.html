@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คำนวณการขนส่งด้วยรถยนต์ — ขนโดยตรง &amp; เทียวขน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-dark), #15803d);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.25);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover { background: rgba(56, 189, 248, 0.22); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+
+    .calc-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #052e16;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .calc-btn:active { transform: scale(0.99); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-box .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-box .value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step {
+      background: var(--card-2);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .step .step-head {
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .step .formula {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .step .calc {
+      margin-top: 4px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .step .note {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      color: var(--amber);
+    }
+
+    .rule-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      color: #fde68a;
+    }
+
+    .rule-box ul {
+      margin-left: 18px;
+      margin-top: 6px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">วิชาการขนส่งด้วยรถยนต์ — บทที่ 5</div>
+      <h1>เครื่องมือคำนวณการขนส่งด้วยรถยนต์</h1>
+      <p>คำนวณการขนส่งโดยตรง (Direct Haul) และการเทียวขน (Shuttle) พร้อมแสดงวิธีคิดทีละขั้นตอน</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('direct', this)">1. ขนโดยตรง (Direct Haul)</button>
+      <button class="tab-btn" onclick="switchTab('shuttle', this)">2. เทียวขน (Shuttle)</button>
+    </div>
+
+    <!-- PANEL 1: DIRECT HAUL -->
+    <section id="panel-direct" class="panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>ข้อมูลการขนส่งโดยตรง (Direct Haul)</span>
+        </div>
+        <div class="preset-row">
+          <button class="preset-btn" onclick="loadDirectPreset(645, 4, 36)">ตัวอย่าง 1: 645 ตัน (รยบ.เบา)</button>
+          <button class="preset-btn" onclick="loadDirectPreset(342, 4, 36)">ตัวอย่าง 2: 342 ตัน (รยบ.เบา)</button>
+          <button class="preset-btn" onclick="loadDirectPreset(360, 4, 36)">ตัวอย่างสไลด์: 360 ตัน</button>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="d-tons">จำนวน สป. ที่ต้องการขน (ตัน)</label>
+            <input type="number" id="d-tons" value="645" step="any" min="0" />
+          </div>
+          <div class="field">
+            <label for="d-cap">ขีดความสามารถในการบรรทุก (ตัน/คัน)</label>
+            <input type="number" id="d-cap" value="4" step="any" min="0.1" />
+          </div>
+          <div class="field">
+            <label for="d-unit">จำนวนรถงานต่อกองร้อย (75%)</label>
+            <select id="d-unit">
+              <option value="36" selected>รยบ.เบา (75% = 36 คัน)</option>
+              <option value="24">รยบ.กลาง 12 ตัน (75% = 24 คัน)</option>
+              <option value="12">รยบ.กลาง 25 ตัน (75% = 12 คัน)</option>
+              <option value="18">รยบ.หนัก 60 ตัน (75% = 18 คัน)</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcDirect()">คำนวณการขนโดยตรง</button>
+      </div>
+
+      <div class="card" id="direct-result"></div>
+    </section>
+
+    <!-- PANEL 2: SHUTTLE -->
+    <section id="panel-shuttle" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>ข้อมูลการเทียวขน (Shuttle)</span>
+        </div>
+        <div class="preset-row">
+          <button class="preset-btn" onclick="loadShuttlePreset(40, 645, 60, 2.5, 20, 4, 36)">โจทย์ 1: 40 กม. / 60 กม.ชม.</button>
+          <button class="preset-btn" onclick="loadShuttlePreset(50, 645, 50, 2.5, 20, 4, 36)">โจทย์ 2: 50 กม. / 50 กม.ชม.</button>
+          <button class="preset-btn" onclick="loadShuttlePreset(40, 576, 32, 2.5, 20, 4, 36)">ตัวอย่างสไลด์: 40 กม. / 32 กม.ชม.</button>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="s-dist">ระยะทางในการเทียวขน (กม.)</label>
+            <input type="number" id="s-dist" value="40" step="any" min="0" />
+          </div>
+          <div class="field">
+            <label for="s-tons">จำนวน สป. ที่ต้องการขน (ตัน)</label>
+            <input type="number" id="s-tons" value="645" step="any" min="0" />
+          </div>
+          <div class="field">
+            <label for="s-rate">อัตราการเคลื่อนที่ (กม./ชม.)</label>
+            <input type="number" id="s-rate" value="60" step="any" min="0.1" />
+          </div>
+          <div class="field">
+            <label for="s-delay">เวลาที่เสียไป (ชม./เที่ยว)</label>
+            <input type="number" id="s-delay" value="2.5" step="any" min="0" />
+          </div>
+          <div class="field">
+            <label for="s-work">เวลาปฏิบัติงานต่อวัน (ชม.)</label>
+            <input type="number" id="s-work" value="20" step="any" min="1" />
+          </div>
+          <div class="field">
+            <label for="s-cap">ขีดความสามารถในการบรรทุก (ตัน/คัน)</label>
+            <input type="number" id="s-cap" value="4" step="any" min="0.1" />
+          </div>
+          <div class="field">
+            <label for="s-unit">จำนวนรถงานต่อกองร้อย (75%)</label>
+            <select id="s-unit">
+              <option value="36" selected>รยบ.เบา (75% = 36 คัน)</option>
+              <option value="24">รยบ.กลาง 12 ตัน (75% = 24 คัน)</option>
+              <option value="12">รยบ.กลาง 25 ตัน (75% = 12 คัน)</option>
+              <option value="18">รยบ.หนัก 60 ตัน (75% = 18 คัน)</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcShuttle()">คำนวณการเทียวขน</button>
+      </div>
+
+      <div class="card" id="shuttle-result"></div>
+    </section>
+
+    <div class="rule-box">
+      <strong>หลักเกณฑ์การคำนวณและปัดเศษ (ตามเอกสาร บทที่ 5):</strong>
+      <ul>
+        <li><strong>รยบ.เบา ถนน อจย.</strong> บรรทุกได้ <strong>4 ตัน/คัน</strong> | รถงานกองร้อย (75%) = <strong>36 คัน</strong></li>
+        <li><strong>เวลาที่เสียไป (Delays Time):</strong> ขน สป. = <strong>2.5 ชม./เที่ยว</strong> | ขนกำลังพล = <strong>0.5 ชม./เที่ยว</strong></li>
+        <li><strong>จำนวนเที่ยว/วัน:</strong> ถ้ามีเศษให้ <strong>ปัดลง</strong> เป็นจำนวนเต็ม (นับเฉพาะเที่ยวที่วิ่งได้ครบจริง)</li>
+        <li><strong>จำนวนยานพาหนะ:</strong> ถ้ามีเศษให้ <strong>ปัดขึ้น</strong> เป็นจำนวนเต็ม (เพื่อให้รถเพียงพอขน สป. ทั้งหมด)</li>
+      </ul>
+    </div>
+
+    <footer>สร้างขึ้นเพื่อประกอบการศึกษาวิชาการขนส่งด้วยรถยนต์ (บทที่ 5 การวางแผนการขนส่งด้วยรถยนต์)</footer>
+  </div>
+
+  <script>
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+    }
+
+    function loadDirectPreset(tons, cap, unit) {
+      document.getElementById('d-tons').value = tons;
+      document.getElementById('d-cap').value = cap;
+      document.getElementById('d-unit').value = unit;
+      calcDirect();
+    }
+
+    function loadShuttlePreset(dist, tons, rate, delay, work, cap, unit) {
+      document.getElementById('s-dist').value = dist;
+      document.getElementById('s-tons').value = tons;
+      document.getElementById('s-rate').value = rate;
+      document.getElementById('s-delay').value = delay;
+      document.getElementById('s-work').value = work;
+      document.getElementById('s-cap').value = cap;
+      document.getElementById('s-unit').value = unit;
+      calcShuttle();
+    }
+
+    function calcDirect() {
+      const tons = parseFloat(document.getElementById('d-tons').value);
+      const cap = parseFloat(document.getElementById('d-cap').value);
+      const unit = parseFloat(document.getElementById('d-unit').value);
+
+      if (isNaN(tons) || isNaN(cap) || cap <= 0 || isNaN(unit) || unit <= 0) {
+        alert('กรุณากรอกข้อมูลตัวเลขให้ครบถ้วนและถูกต้อง');
+        return;
+      }
+
+      const rawVeh = tons / cap;
+      const veh = Math.ceil(rawVeh);
+      const companies = veh / unit;
+
+      document.getElementById('direct-result').innerHTML = `
+        <div class="card-title">ผลการคำนวณ — การขนโดยตรง (Direct Haul)</div>
+        <div class="summary-grid">
+          <div class="stat-box">
+            <div class="label">จำนวนยานพาหนะ</div>
+            <div class="value">${veh} คัน</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">จำนวนกองร้อย รยบ.</div>
+            <div class="value">${companies.toFixed(2)} กองร้อย</div>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-head">ขั้นตอนที่ 1 : หาจำนวนยานพาหนะ</div>
+            <div class="formula">สูตร: จำนวนยานพาหนะ = จำนวนตันที่จะขน ÷ จำนวนตัน/คัน</div>
+            <div class="calc">= ${tons} ÷ ${cap} = ${rawVeh.toFixed(2)} คัน → <strong>${veh} คัน</strong></div>
+            ${rawVeh % 1 !== 0 ? '<div class="note">* มีเศษจึงปัดขึ้นเป็นจำนวนเต็ม เพื่อให้มีรถเพียงพอขน สป. ทั้งหมด</div>' : ''}
+          </div>
+          <div class="step">
+            <div class="step-head">ขั้นตอนที่ 2 : หาจำนวนกองร้อย รยบ.</div>
+            <div class="formula">สูตร: จำนวนกองร้อย = จำนวนยานพาหนะ ÷ จำนวนรถงานต่อกองร้อย (75%)</div>
+            <div class="calc">= ${veh} ÷ ${unit} = <strong>${companies.toFixed(2)} กองร้อย</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function calcShuttle() {
+      const dist = parseFloat(document.getElementById('s-dist').value);
+      const tons = parseFloat(document.getElementById('s-tons').value);
+      const rate = parseFloat(document.getElementById('s-rate').value);
+      const delay = parseFloat(document.getElementById('s-delay').value);
+      const work = parseFloat(document.getElementById('s-work').value);
+      const cap = parseFloat(document.getElementById('s-cap').value);
+      const unit = parseFloat(document.getElementById('s-unit').value);
+
+      if ([dist, tons, rate, delay, work, cap, unit].some(v => isNaN(v)) || rate <= 0 || cap <= 0 || unit <= 0) {
+        alert('กรุณากรอกข้อมูลตัวเลขให้ครบถ้วนและถูกต้อง');
+        return;
+      }
+
+      const rawTurnaround = (2 * dist) / rate + delay;
+      const turnaround = Number(rawTurnaround.toFixed(2));
+      const rawTrips = work / turnaround;
+      const trips = Math.floor(rawTrips);
+      const tonsPerDayPerVeh = cap * trips;
+      const rawVeh = tons / tonsPerDayPerVeh;
+      const veh = Math.ceil(rawVeh);
+      const companies = veh / unit;
+
+      document.getElementById('shuttle-result').innerHTML = `
+        <div class="card-title">ผลการคำนวณ — การเทียวขน (Shuttle)</div>
+        <div class="summary-grid">
+          <div class="stat-box">
+            <div class="label">เวลาวงรอบ</div>
+            <div class="value">${turnaround} ชม.</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">จำนวนเที่ยว/วัน</div>
+            <div class="value">${trips} เที่ยว</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">จำนวนตัน/วัน/คัน</div>
+            <div class="value">${tonsPerDayPerVeh} ตัน</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">จำนวนยานพาหนะ</div>
+            <div class="value">${veh} คัน</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">จำนวนกองร้อย รยบ.</div>
+            <div class="value">${companies.toFixed(2)} กองร้อย</div>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-head">ขั้นตอนที่ 1 : หาเวลาวงรอบ (Turnaround Time)</div>
+            <div class="formula">สูตร: เวลาวงรอบ = (2 × ระยะทาง ÷ อัตราการเคลื่อนที่) + เวลาที่เสียไป</div>
+            <div class="calc">= (2 × ${dist} ÷ ${rate}) + ${delay} = ${((2 * dist) / rate).toFixed(2)} + ${delay} = <strong>${turnaround} ชม.</strong></div>
+          </div>
+          <div class="step">
+            <div class="step-head">ขั้นตอนที่ 2 : หาจำนวนเที่ยว/วัน</div>
+            <div class="formula">สูตร: จำนวนเที่ยว/วัน = เวลาปฏิบัติงานต่อวัน ÷ เวลาวงรอบ</div>
+            <div class="calc">= ${work} ÷ ${turnaround} = ${rawTrips.toFixed(2)} → <strong>${trips} เที่ยว/วัน</strong></div>
+            ${rawTrips % 1 !== 0 ? '<div class="note">* จำนวนเที่ยวมีเศษ ให้ปัดลงเป็นจำนวนเต็มเสมอ</div>' : ''}
+          </div>
+          <div class="step">
+            <div class="step-head">ขั้นตอนที่ 3 : หาจำนวนตัน/วัน/คัน</div>
+            <div class="formula">สูตร: จำนวนตัน/วัน/คัน = จำนวนตัน/คัน × จำนวนเที่ยว/วัน</div>
+            <div class="calc">= ${cap} × ${trips} = <strong>${tonsPerDayPerVeh} ตัน/วัน/คัน</strong></div>
+          </div>
+          <div class="step">
+            <div class="step-head">ขั้นตอนที่ 4 : หาจำนวนยานพาหนะ</div>
+            <div class="formula">สูตร: จำนวนยานพาหนะ = จำนวนตันที่จะขน ÷ จำนวนตัน/วัน/คัน</div>
+            <div class="calc">= ${tons} ÷ ${tonsPerDayPerVeh} = ${rawVeh.toFixed(2)} คัน → <strong>${veh} คัน</strong></div>
+            ${rawVeh % 1 !== 0 ? '<div class="note">* จำนวนรถมีเศษ ให้ปัดขึ้นเป็นจำนวนเต็มเสมอ</div>' : ''}
+          </div>
+          <div class="step">
+            <div class="step-head">ขั้นตอนที่ 5 : หาจำนวนกองร้อย รยบ.</div>
+            <div class="formula">สูตร: จำนวนกองร้อย = จำนวนยานพาหนะ ÷ จำนวนรถงานต่อกองร้อย (75%)</div>
+            <div class="calc">= ${veh} ÷ ${unit} = <strong>${companies.toFixed(2)} กองร้อย</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Initial render
+    calcDirect();
+    calcShuttle();
+  </script>
+</body>
+</html>
