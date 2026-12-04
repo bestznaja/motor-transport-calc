@@ -353,6 +353,29 @@
       font-size: 0.85rem;
       margin-top: 24px;
     }
+
+    .visit-counter {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .visit-counter strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -547,6 +570,12 @@
       สร้างขึ้นเพื่อประกอบการศึกษา รร.ขส.ทบ. — วิชาการขนส่งด้วยรถยนต์ (บทที่ 5) &amp; วิชาการขนส่งทางรถไฟ (บทที่ 7)<br />
       <strong>จัดสร้างโดย นายสิบนักเรียนชั้นต้น รุ่นที่ 6 เลขที่ 092</strong>
     </footer>
+  </div>
+
+  <div class="visit-counter" title="จำนวนผู้เข้าชมทั้งหมด">
+    <span>👁️ เข้าชม</span>
+    <strong id="visit-count">...</strong>
+    <span>ครั้ง</span>
   </div>
 
   <script>
@@ -997,6 +1026,25 @@
     calcDirect();
     calcShuttle();
     calcRail();
+
+    // นับจำนวนผู้เข้าชมเว็บ
+    (function loadVisitCount() {
+      const el = document.getElementById('visit-count');
+      fetch('https://abacus.jasoncameron.dev/hit/bestznaja-motor-transport-calc/visits')
+        .then(r => r.json())
+        .then(data => {
+          if (data && typeof data.value === 'number') {
+            el.textContent = data.value.toLocaleString('th-TH');
+          } else {
+            throw new Error('invalid');
+          }
+        })
+        .catch(() => {
+          const local = (parseInt(localStorage.getItem('mtc_visits') || '0', 10) || 0) + 1;
+          localStorage.setItem('mtc_visits', String(local));
+          el.textContent = local.toLocaleString('th-TH');
+        });
+    })();
   </script>
 </body>
 </html>
