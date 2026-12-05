@@ -101,7 +101,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
       margin-bottom: 20px;
     }
@@ -389,13 +389,14 @@
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('direct', this)">1. ขนโดยตรง (รถยนต์)</button>
-      <button class="tab-btn" onclick="switchTab('shuttle', this)">2. เทียวขน (รถยนต์)</button>
-      <button class="tab-btn" onclick="switchTab('rail', this)">3. ค่าระวางรถไฟ (ห่อวัตถุ / เหมาคัน)</button>
+      <button class="tab-btn active" onclick="switchTab('rail', this)">1. ค่าระวางรถไฟ (ห่อวัตถุ / เหมาคัน)</button>
+      <button class="tab-btn" onclick="switchTab('direct', this)">2. ขนโดยตรง (รถยนต์)</button>
+      <button class="tab-btn" onclick="switchTab('shuttle', this)">3. เทียวขน (รถยนต์)</button>
+      <button class="tab-btn" onclick="switchTab('ch8', this)">4. บทที่ 8</button>
     </div>
 
-    <!-- PANEL 1: DIRECT HAUL -->
-    <section id="panel-direct" class="panel active">
+    <!-- PANEL 2: DIRECT HAUL -->
+    <section id="panel-direct" class="panel">
       <div class="card">
         <div class="card-title">
           <span>ข้อมูลการขนส่งโดยตรง (Direct Haul)</span>
@@ -499,8 +500,8 @@
       </div>
     </section>
 
-    <!-- PANEL 3: RAILWAY FREIGHT -->
-    <section id="panel-rail" class="panel">
+    <!-- PANEL 1: RAILWAY FREIGHT -->
+    <section id="panel-rail" class="panel active">
       <div class="card">
         <div class="card-title">
           <span>ข้อมูลการคิดค่าระวางรถไฟ (ห่อวัตถุ &amp; เหมาคัน — บทที่ 7)</span>
@@ -563,6 +564,16 @@
           <li><strong>เหมาคัน — น้ำหนักขั้นต่ำ &amp; การปัดเศษ (ข้อ 75):</strong> ไม่ถึงขั้นต่ำให้คิดตามขั้นต่ำของรถ (เช่น รถ ตญ. 13.5 ตัน = 10,000 กก.) | เกินขั้นต่ำ เศษของ 100 กก. ยกขึ้นเป็น <strong>100 กก.</strong></li>
           <li><strong>เหมาคัน — ค่าระวาง &amp; น้ำมัน (ผนวก จ &amp; ฉ):</strong> ค่าระวางตาม ผนวก จ (ประเภท 4 สำหรับทางราชการทหาร) <strong>ยกเศษขึ้นเป็น 5 หรือ 10 บาท</strong> (ขั้นต่ำรถ 4 ล้อ 500 บ. / รถ 8 ล้อ 1,000 บ.) + ค่าธรรมเนียมน้ำมัน (ผนวก ฉ) <strong>ยกเศษสตางค์ขึ้นเป็น 1 บาท</strong></li>
         </ul>
+      </div>
+    </section>
+
+    <!-- PANEL 4: CHAPTER 8 -->
+    <section id="panel-ch8" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>บทที่ 8</span>
+        </div>
+        <p style="color: var(--muted);">อยู่ระหว่างเตรียมเพิ่มเนื้อหาและเครื่องมือคำนวณสำหรับบทที่ 8</p>
       </div>
     </section>
 
